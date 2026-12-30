@@ -1,0 +1,490 @@
+\documentclass[a4paper,10pt]{article}
+\usepackage[margin=20mm]{geometry}
+\usepackage[square,comma,numbers]{natbib}
+\usepackage{microtype}
+\usepackage{amssymb,mathtools,amsthm}
+\usepackage{needspace,xurl,enumitem,lmodern}
+\usepackage[T1]{fontenc}
+\usepackage{xcolor,array,booktabs,longtable,graphicx}
+\ifdefined\pdfgentounicode
+  \InputIfFileExists{glyphtounicode.tex}{}{}
+  \pdfgentounicode=1
+\fi
+\usepackage[hidelinks,bookmarksnumbered]{hyperref}
+\setcounter{tocdepth}{1}
+\hypersetup{pdfsubject={Graph theory},pdfauthor={Zhijun Lu, Chengshuo Qiao, Qirui Ying},bookmarksopen=false,pageanchor=false}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\setlength{\bibsep}{2pt plus 1pt minus 1pt}
+\renewcommand{\bibfont}{\small}
+\setlength{\abovecaptionskip}{5pt}
+\setlength{\belowcaptionskip}{4pt}
+\setlength{\textfloatsep}{10pt plus 2pt minus 1pt}
+\setlength{\intextsep}{9pt plus 2pt minus 1pt}
+\clubpenalty=7000
+\widowpenalty=7000
+\displaywidowpenalty=7000
+\raggedbottom
+\AtBeginDocument{%
+  \setlength{\abovedisplayskip}{6pt plus 2pt minus 2pt}%
+  \setlength{\belowdisplayskip}{6pt plus 2pt minus 2pt}%
+  \setlength{\abovedisplayshortskip}{2pt plus 1pt}%
+  \setlength{\belowdisplayshortskip}{4pt plus 2pt minus 1pt}%
+}
+\definecolor{teal}{HTML}{175162}
+\definecolor{slate}{HTML}{4A6270}
+\newcommand{\paperheading}[1]{%
+  \begin{center}
+    {\Large\bfseries\boldmath #1\par}
+    \medskip
+    {\large Zhijun Lu\textsuperscript{a,}\footnotemark,\quad
+      Chengshuo Qiao\textsuperscript{a,}\footnotemark[1],\quad
+      Qirui Ying\textsuperscript{a,}\footnotemark[1]\par}
+    \smallskip
+    {\small\itshape\textsuperscript{a}School of Mathematics and Statistics, Shandong University, Weihai, 264209, Shandong, China\par}
+  \end{center}%
+  \footnotetext{Zhijun Lu, Chengshuo Qiao and Qirui Ying contributed equally to this work.}}
+\newcommand{\paperabstract}[2]{%
+  \begingroup\small
+  \noindent\textbf{Abstract.}\quad #1\par\smallskip
+  \noindent\textbf{Keywords.}\quad\textit{#2}\par
+  \endgroup
+}
+\renewcommand{\bibsection}{\par\bigskip\noindent{\large\bfseries\refname}\par\nobreak\smallskip}
+
+\allowdisplaybreaks[1]
+\numberwithin{equation}{section}
+
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{claim}[theorem]{Claim}
+\newtheorem{observation}[theorem]{Observation}
+\newcommand{\entry}[1]{\par\hangindent=1.2em\noindent\makebox[1.2em][l]{\textbullet}#1\par}
+\newcommand{\displaylineitem}[1]{\par\begingroup\smallskip\centering #1\par\smallskip\endgroup}
+\newcommand{\mathtext}[1]{#1}
+\newcommand{\listingline}[1]{\par\noindent\begingroup\ttfamily\footnotesize\raggedright #1\par\endgroup}
+\setlist{leftmargin=*,topsep=3pt,itemsep=2pt,parsep=1pt}
+\AddToHook{cmd/section/before}{\par\Needspace{6\baselineskip}}
+\AddToHook{cmd/subsection/before}{\par\Needspace{5\baselineskip}}
+\setlength{\emergencystretch}{5em}
+
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{problem}[theorem]{Problem}
+\hypersetup{pdftitle={Edge Clique Covers of Graphs of Given Order and Size}}
+\begin{document}
+\paperheading{Edge Clique Covers of Graphs of Given Order and Size}
+\paperabstract{The intersection number of a graph \(G\) is the minimum number of cliques covering \(E(G)\). In 1966, Erd\H{o}s, Goodman and P\'osa asked how their upper bound of \(\lfloor n^2/4\rfloor\) can be improved for graphs with more than \(\lfloor n^2/4\rfloor\) edges. We prove that the maximum intersection number of a graph with \(n\) vertices and \(m\) edges is
+\(\min\{m,\lfloor a^2/4\rfloor\}\), where \(a\) is the least positive integer such that \(\lfloor a^2/4\rfloor>\binom n2-m\). The proof gives a polynomial-time algorithm for finding a cover with at most this many cliques. We characterize the extremal graphs and deduce the corresponding conjecture on covering both vertices and edges, posed by McIntyre and Soltys in 2017.}{intersection number, edge clique cover, Mantel's theorem}
+
+\section{Introduction}
+
+All graphs considered in this paper are finite and simple. A family of cliques of a graph \(G\) is an \emph{edge clique cover} of \(G\) if every edge of \(G\) is in at least one of the cliques. The minimum cardinality of such a family is the \emph{intersection number} of \(G\), denoted by \(\theta_e(G)\). Indeed, by assigning to each vertex the set of cliques containing it, we obtain a representation of \(G\) as an intersection graph. Conversely, in any such representation, the sets containing a fixed element correspond to the vertices of a clique.
+
+Let \(T(s)=\lfloor s^2/4\rfloor\) for each nonnegative integer \(s\). In 1966, Erd\H{o}s, Goodman and P\'osa~\cite{EGP} proved that \(\theta_e(G)\le T(n)\) for every graph \(G\) of order \(n\). This bound is tight for the balanced complete bipartite graph, since each clique covers at most one edge. In Section~5 of the same paper, they asked for the best possible bound when \(G\) has \(T(n)+k\) edges, where \(k\) is a positive integer.
+
+Let \(M\) be the number of nonedges of \(G\), and let \(t\) be the positive integer satisfying \(t(t-1)\le M<t(t+1)\). Lov\'asz~\cite[Theorem~5]{Lovasz} proved that \(\theta_e(G)\le M+t\) and showed that the bound is tight when \(M=t(t-1)\) or \(M=t^2\). Erd\H{o}s~\cite[Problem~11]{Erdos} also considered the problem of partitioning the edge set into cliques. In this paper the cliques in a cover may have edges in common.
+
+The problem of determining the maximum for given \(n\) and \(m\) also arose in the study of indeterminate strings~\cite{HRSS}. When the sets assigned to the vertices must be nonempty, each isolated vertex requires one additional element. We treat this variant in the last section.
+
+We prove the following result.
+
+\begin{theorem}\label{main}
+Let \(0\le m\le\binom n2\) and let \(a\) be the least positive integer such that \(T(a)>\binom n2-m\). Then
+\[
+ \max\{\theta_e(G): |V(G)|=n,\ |E(G)|=m\}=\min\{m,T(a)\}.
+\]
+Moreover, a cover with at most \(\min\{m,T(a)\}\) cliques can be found in polynomial time.
+\end{theorem}
+
+Thus, for \(m>T(n)\), the maximum is \(t^2\) if \(t(t-1)\le M<t^2\), and \(t(t+1)\) if \(t^2\le M<t(t+1)\). In particular, for \(1\le k\le\lfloor(n-1)/2\rfloor\), the answer to the question of Erd\H{o}s, Goodman and P\'osa is \(T(n-1)\) for \(m=T(n)+k\).
+
+We also determine when the bound is attained. In the following result, \(+\) denotes disjoint union.
+
+\begin{theorem}\label{equality}
+Let \(G\) have \(n\) vertices and \(m\) edges, and let \(a\) be as in Theorem~\ref{main}.
+\begin{enumerate}[label=\rm(\roman*)]
+\item If \(m\le T(n)\), then \(\theta_e(G)=m\) if and only if \(G\) is triangle-free.
+\item If \(m>T(n)\), then \(\theta_e(G)=T(a)\) if and only if \(G\) contains an induced balanced complete bipartite graph of order \(a\), or the graph obtained from \(\overline G\) by deleting its isolated vertices is one of
+\[
+ 5K_2,\qquad K_3+C_5,\qquad K_4+C_5.
+\]
+\end{enumerate}
+\end{theorem}
+
+We give the constructions first. Note that
+\begin{equation}\label{identity}
+ T(s-1)+T(s)=\binom s2 \qquad\text{and}\qquad T(s)-T(s-1)=\lfloor s/2\rfloor
+\end{equation}
+for \(s\ge1\). If \(m\le T(n)\), then \(M\ge T(n-1)\), and hence \(a\ge n\). In this case we take any \(m\) edges of the balanced complete bipartite graph of order \(n\). Each of these edges requires a different clique.
+
+Suppose that \(m>T(n)\). Then \(2\le a\le n-1\). Start with a balanced complete bipartite graph \(F\) of order \(a\), add \(n-a\) vertices and join each new vertex to all other vertices. The resulting graph has \(T(a-1)\) nonedges by~\eqref{identity}. Fix one new vertex and delete \(M-T(a-1)\) edges joining it to \(F\). This is possible since \(0\le M-T(a-1)<\lfloor a/2\rfloor\). The resulting graph has \(m\) edges and contains \(F\) as an induced subgraph. Since a clique contains at most one edge of \(F\), we need at least \(T(a)\) cliques.
+
+It remains to prove the upper bound. In the proof of Lov\'asz, one successively removes maximal cliques. For each removed clique \(A\) and each remaining vertex \(v\), the edges from \(v\) to \(A\) are covered by one clique. We stop removing cliques as soon as the remaining graph is triangle-free. The main observation is that an edge \(vw\) of this graph can be used to cover the edges from a third vertex to \(A\) without increasing the number of cliques used for \(vw\) and the edges from \(v,w\) to \(A\). To apply this observation to several removed cliques, we find edge-disjoint matchings in the remaining graph.
+
+\section{Two lemmas}
+
+For a vertex \(x\) outside a clique \(A\), let \(N_A(x)=N_G(x)\cap A\). We identify a clique with its vertex set.
+
+\begin{lemma}\label{exchange}
+Let \(A\) be a clique of \(G\) and let \(v,w,z\) be three vertices outside \(A\) forming a triangle. Suppose that \(N_A(v)=A\setminus\{x\}\) and \(N_A(w)=A\setminus\{y\}\), where \(x\ne y\). Then three cliques suffice to cover \(vw\) and all the edges between \(A\) and \(\{v,w,z\}\).
+\end{lemma}
+\begin{proof}
+Put \(B=A\setminus\{x,y\}\) and \(Z=N_A(z)\). If \(Z\subseteq B\), take
+\[
+ \{v\}\cup N_A(v),\qquad \{w\}\cup N_A(w),\qquad \{v,w,z\}\cup Z.
+\]
+Otherwise, by symmetry, we may assume that \(y\in Z\). Use the two cliques
+\[
+ \{v,w\}\cup B\qquad\text{and}\qquad \{v,z\}\cup (Z\setminus\{x\}).
+\]
+The first clique covers \(vw\) and all the edges from \(v,w\) to \(B\). The second covers \(vy\) and all the edges from \(z\) to \(A\) except possibly \(zx\). If \(x\in Z\), use \(\{w,z,x\}\) to cover \(wx\) and \(zx\). Otherwise only \(wx\) remains to be covered.
+
+We note that if \(v,w,z\) have distinct single nonneighbors in \(A\), the three cliques may be taken to be the three pairs in \(\{v,w,z\}\), each together with all its common neighbors in \(A\). Indeed, every vertex of \(A\) is adjacent to at least two of \(v,w,z\).
+\end{proof}
+
+\begin{lemma}\label{balanced}
+Let \(H\) be a triangle-free graph with \(h\) vertices and \(T(h)-d\) edges. If \(r=\lfloor h/2\rfloor-d>0\), then \(H\) contains a copy of \(K_{r,r}\).
+\end{lemma}
+\begin{proof}
+Let \(L\) be a maximal matching of \(H\), let \(\ell=|L|\) and put \(s=h-2\ell\). The \(s\) uncovered vertices form an independent set. Each such vertex is adjacent to at most one end of each edge of \(L\), since \(H\) is triangle-free. For the same reason, there are at most two edges between the ends of any two edges of \(L\).
+
+Let \(b\) be the number of pairs of edges of \(L\) for which there are fewer than two such edges. Then
+\[
+ T(h)-d\le\ell+2\binom{\ell}{2}-b+s\ell=T(h)-T(s)-b.
+\]
+For each of the \(b\) pairs, discard one of its members. At least \(\ell-b\ge\ell+T(s)-d\ge r\) edges remain, where the last inequality follows from \(T(s)\ge\lfloor s/2\rfloor\). Take \(r\) of them. Their ends induce a triangle-free graph with \(r+2\binom r2=r^2\) edges. By the equality case of Mantel's theorem, this graph is \(K_{r,r}\).
+\end{proof}
+
+\section{Proof of Theorem~\ref{main}}
+
+Let \(G\) have \(n\) vertices, \(m\) edges and \(M=\binom n2-m\) nonedges. If \(m\le T(n)\), then \(a\ge n\) and the \(m\) edges give the desired cover. We may therefore assume that \(m>T(n)\). By Mantel's theorem, \(G\) contains a triangle.
+
+As long as the remaining graph contains a triangle, choose a clique \(A\) of order at least three in it satisfying the following two conditions.
+\begin{enumerate}[label=\rm(\roman*)]
+\item No vertex outside \(A\) is adjacent to every vertex of \(A\).
+\item For every \(x\in A\), no two adjacent vertices outside \(A\) are both adjacent to every vertex of \(A\setminus\{x\}\).
+\end{enumerate}
+Such a clique can be found by starting with a triangle. If (i) fails, add one vertex to the clique. If (ii) fails, replace \(x\) by the two adjacent vertices. Each operation increases the order of the clique. Remove \(A\) and repeat the procedure.
+
+Let \(A_1,\ldots,A_p\) be the cliques in the order in which they are removed, and let \(H\) be the remaining triangle-free graph. Write \(s_i=|A_i|\), \(h=|V(H)|\), \(d=T(h)-|E(H)|\) and \(u=h+2p\). Put
+\[
+ S_i=\sum_{j=i+1}^p(s_j-2),\qquad S=\sum_{i=1}^p S_i.
+\]
+By (i), for \(i<j\), there are at least \(s_j\) nonedges between \(A_i\) and \(A_j\). Similarly, there are at least \(h\) nonedges between \(A_i\) and \(H\). Let \(c\) and \(f\) be the total numbers of nonedges in excess of these bounds, respectively. Since \(H\) has \(T(h-1)+d\) nonedges when \(h\ge1\), we have
+\begin{align}
+ M&=\binom h2-T(h)+d+ph+f+\sum_{i<j}s_j+c\notag\\
+  &=T(u-1)+S+d+c+f.\label{nonedges}
+\end{align}
+Here we used \(\sum_{i<j}s_j=p(p-1)+S\) and \(T(h+2p)=T(h)+ph+p^2\). The identity also holds when \(h=0\).
+
+For each \(i\), take \(A_i\) itself and, for each vertex \(v\) remaining after the removal of \(A_i\), take the clique
+\[
+ Q_i(v)=\{v\}\cup N_{A_i}(v).
+\]
+Finally, take each edge of \(H\) as a clique. Keeping even the singletons in this count, we have a cover of size
+\begin{equation}\label{count}
+ |E(H)|+ph+\sum_{i<j}s_j+p=T(u)+S-d.
+\end{equation}
+Since \(M<T(a)\), we have \(u\le a\) by~\eqref{nonedges}. We will show that
+\begin{equation}\label{strong}
+ \theta_e(G)\le \max\{T(u),M+1\}-d.
+\end{equation}
+If \(p=1\), then \(S=0\) and this follows from~\eqref{count}. Thus we may assume that \(p\ge2\).
+
+We first specify which cliques \(A_i\) can be omitted. Let \(I\) be the set of indices \(i<p\) for which there exists \(j>i\) such that there are exactly \(s_j\) nonedges between \(A_i\) and \(A_j\). Each index outside \(I\) among \(1,\ldots,p-1\) contributes at least one to \(c\), so
+\[
+ |I|\ge p-1-c.
+\]
+For each \(i\in I\), fix such an index \(j\). Each vertex of \(A_j\) has exactly one nonneighbor in \(A_i\) by (i), and these nonneighbors are distinct by (ii). Choose three vertices \(z_1,z_2,z_3\) of \(A_j\). Every two vertices of \(A_i\) have a common neighbor among \(z_1,z_2,z_3\). Thus we may omit \(A_i\) if we retain \(Q_i(z_1),Q_i(z_2),Q_i(z_3)\).
+
+Next we show how to omit some of the cliques \(Q_i(z)\) with \(z\in A_j\) and \(i<j\). Put
+\[
+ y=\max\{0,\lfloor h/2\rfloor-d-f\}.
+\]
+If \(y>0\), Lemma~\ref{balanced} gives a balanced complete bipartite subgraph of \(H\) with \(\lfloor h/2\rfloor-d\) vertices in each part. By (i) and the definition of \(f\), at most \(f\) vertices of \(H\) have more than one nonneighbor in some \(A_i\). Deleting these vertices and, if necessary, further vertices, we obtain a copy \(F\) of \(K_{y,y}\) such that every vertex of \(F\) has exactly one nonneighbor in each \(A_i\).
+
+When \(y=0\), let \(F\) be the empty graph.
+
+Suppose that \(L_1,\ldots,L_{p-1}\) are pairwise edge-disjoint matchings of \(F\), where \(|L_i|\le S_i\). We claim that we can save \(\sum_{i=1}^{p-1}|L_i|\) cliques in~\eqref{count}. Moreover, for each \(i\in I\) with \(|L_i|<S_i\), we can also omit \(A_i\).
+
+To see this, fix \(i\) and partition \(L_i\) into sets \(L_{ij}\), \(i<j\le p\), such that \(|L_{ij}|\le s_j-2\). This is possible by the definition of \(S_i\). If \(i\in I\) and \(|L_i|<S_i\), reduce the bound \(s_j-2\) to \(s_j-3\) for the index \(j\) fixed above. The sum of the bounds is still at least \(|L_i|\).
+
+For each \(vw\in L_{ij}\), choose a common neighbor \(z\) of \(v,w\) in \(A_j\), with distinct choices for the edges of \(L_{ij}\). Indeed, each edge has at least \(s_j-2\) choices, so we may make the choices successively. By (ii), \(v,w\) have distinct nonneighbors in \(A_i\). Hence, by Lemma~\ref{exchange}, we can replace the four cliques
+\[
+ \{v,w\},\qquad Q_i(v),\qquad Q_i(w),\qquad Q_i(z)
+\]
+by three cliques covering \(vw\) and all the edges from \(v,w,z\) to \(A_i\).
+
+No clique in the original list is replaced twice. Indeed, the edges \(vw\) are distinct over all the matchings, their ends are distinct for fixed \(i\), and the vertices \(z\) are distinct for fixed \(i,j\). Edges inside \(A_i\) are covered by \(A_i\) itself unless we omit it. In the latter case, at least three cliques \(Q_i(z)\) with \(z\) in the fixed \(A_j\) are unchanged, since \(|L_{ij}|\le s_j-3\). These three cliques cover all the edges of \(A_i\), as shown above. This proves the claim.
+
+We choose the matchings so as to save \(\min\{S,y+|I|\}\) cliques. If \(y+|I|\le S\), take a perfect matching of \(F\) and partition it into \(L_1,\ldots,L_{p-1}\) with
+\[
+ |L_i|\le
+ \begin{cases}
+ S_i-1,&i\in I,\\
+ S_i,&i\notin I.
+ \end{cases}
+\]
+Indeed, \(S_i\ge1\) for \(i<p\) and the sum of these bounds is \(S-|I|\ge y\). By the claim we save \(y+|I|\) cliques.
+
+Finally, suppose that \(y+|I|>S\). Since \(|I|\le p-1\) and \(\sum_{i=2}^{p-1}S_i\ge p-2\), we have
+\[
+ y\ge S-p+2\ge S_1\ge p-1.
+\]
+Also \(S_1\ge S_i\) for every \(i\). The edges of \(K_{y,y}\) can be partitioned into \(y\) perfect matchings by numbering both parts modulo \(y\) and grouping the edges according to the difference of their end labels. From \(p-1\) distinct perfect matchings take \(S_1,\ldots,S_{p-1}\) edges, respectively. By the claim we save \(S\) cliques.
+
+Saving \(S\) cliques in~\eqref{count} gives \(T(u)-d\). If we save \(y+|I|\) cliques, the number left is at most
+\begin{align*}
+ T(u)+S-d-y-|I|
+ &\le T(u)+S-\lfloor h/2\rfloor+f-p+1+c\\
+ &=T(u-1)+S+f+1+c=M+1-d.
+\end{align*}
+This proves~\eqref{strong}. Since \(u\le a\) and \(M<T(a)\), the upper bound follows. All the choices in the proof, including the construction in Lemma~\ref{balanced}, can be made in polynomial time. This completes the proof.\qed
+
+\section{The structure of the remaining graph}
+
+We prove Theorem~\ref{equality}. Part (i) follows since each edge of a triangle-free graph needs its own clique, whereas the three edges of a triangle can be covered by one clique.
+
+For part (ii), an induced balanced complete bipartite graph of order \(a\) requires \(T(a)\) cliques. Let \(J=\overline G\). If deleting the isolated vertices of \(J\) leaves \(K_r+C_5\), where \(r=3,4\), then \(a=r+3\). In \(G\) each vertex of the independent \(r\)-set needs three cliques to cover its edges to the \(5\)-cycle, and no clique serves two of these vertices. This gives \(3r=T(a)\) cliques.
+
+If deleting the isolated vertices leaves \(5K_2\), then \(a=5\) and \(T(a)=6\). Suppose that five cliques suffice. Extend each to a maximal clique, repeating cliques if necessary. Each edge of \(J\) gives a binary column of length five recording which of its ends is in each clique. Any two columns must contain all four ordered pairs. By interchanging the ends of the edges, we may assume that each column has at most two ones. It must have at least two ones to realize both pairs starting with a one. Thus the sets of positions of the ones are five distinct pairwise intersecting two-element subsets of a five-element set. This is impossible, since pairwise intersecting edges form a star or a triangle.
+
+We now prove the necessity. Suppose that \(m>T(n)\) and \(\theta_e(G)=T(a)\). Put \(t=\lfloor a/2\rfloor\), so that
+\[
+ T(a-1)\le M\le T(a)-1.
+\]
+For \(a=2,3\) there are respectively zero and one nonedges, and the assertion follows immediately. For \(a=4\), we have \(2\le M\le3\). If \(J\) is a matching together with isolated vertices, it contains an induced \(2K_2\). Otherwise let \(x\) have degree at least two in \(J\). By Theorem~\ref{main}, \(\theta_e(G-x)\le2\). Thus two neighbors of \(x\) in \(G\) must be nonadjacent, since otherwise one additional clique suffices. These two vertices form an edge of \(J\), leaving exactly two edges of \(J\) incident with \(x\). Either of these together with the first edge induces \(2K_2\).
+
+Henceforth \(a\ge5\). We use the notation of Section~3. In proving necessity we may choose the disjoint cliques \(A_1,\ldots,A_p\) of order at least three so that the sequence of their orders is lexicographically largest, appending zeros for comparison. In particular, each \(A_i\) is a maximum clique when it is removed, and (i) and (ii) of Section~3 hold. We will use one more consequence of the choice.
+
+\begin{lemma}\label{lex}
+Let \(i<j\) and let \(v\) be a vertex remaining after the removal of \(A_j\). If \(x\) is the only nonneighbor of \(v\) in \(A_i\), then \(x\) has a nonneighbor in \(A_j\). If each vertex of \(A_j\) has just one nonneighbor in \(A_i\), then the nonneighbor of \(x\) in \(A_j\) is unique and is nonadjacent to \(v\).
+\end{lemma}
+\begin{proof}
+Otherwise, in the first assertion, replacing \(x\) by \(v\) in \(A_i\) and adding \(x\) to \(A_j\) increases the sequence lexicographically, since the cliques after \(A_j\) can be discarded. The second assertion follows from (ii) of Section~3 applied first to two vertices of \(A_j\) and then to \(v\) and the nonneighbor of \(x\) in \(A_j\).
+\end{proof}
+
+\begin{lemma}\label{remaining}
+Unless \(J\) consists of \(5K_2\) and isolated vertices, we have \(u=a\), and \(H\) is a balanced complete bipartite graph.
+\end{lemma}
+\begin{proof}
+By~\eqref{strong}, \(d=0\), so the assertion about \(H\) follows from Mantel's theorem. Suppose that \(u<a\). Then~\eqref{strong} gives \(M=T(a)-1\). Also \(p\ge2\) by~\eqref{count}. In the proof of~\eqref{strong}, saving \(S\) cliques would give \(T(u)<T(a)\). Thus \(y+|I|<S\), and equality must hold in both \(y\ge\lfloor h/2\rfloor-f\) and \(|I|\ge p-1-c\). In particular,
+\begin{equation}\label{slack}
+ S-|I|-y=T(a)-T(u)\ge t.
+\end{equation}
+Each index \(i\notin I\), \(i<p\), contributes at least \(p-i\) to \(c\). Hence either \(c=0\), or \(c=1\) and the only extra nonedge is between \(A_{p-1}\) and \(A_p\).
+
+Recall that a perfect matching of size \(y\) is distributed among the pairs \(i<j\) subject to the bounds \(s_j-2\), one bound being reduced by one for each \(i\in I\). By~\eqref{slack}, we may reduce these bounds further by a total of at most \(t\), keeping them nonnegative, and still distribute the matching. This allows us to leave specified numbers of cliques \(Q_i(z)\), \(z\in A_j\), unchanged. We will save one more clique than \(y+|I|\).
+
+If \(c=1\) and \(s_p\ge4\), reduce the bound for \(p-1,p\) to \(s_p-4\). Among the four remaining vertices of \(A_p\), three have distinct single nonneighbors in \(A_{p-1}\). Thus we can omit \(A_{p-1}\) as well. We may therefore assume that \(c=1\) implies \(s_p=3\).
+
+If \(p=2\), this last possibility is excluded by~\eqref{slack}. Thus \(c=0\) and \(s_2\ge t+3\). If \(s_2=5\), then \(t=2\), \(a=5\), \(u=4\), and \(H\) is empty. The nonedges between the two cliques form a matching of size five, as required. Otherwise \(s_2\ge6\) and \(S-|I|-y\ge3\), since \(a\ge6\). Leave six cliques \(Q_1(z)\), \(z\in A_2\), unchanged by reducing the bound \(s_2-3\) to \(s_2-6\). We can replace these six cliques by four and retain \(A_1\), saving one more clique. Indeed, assign the six two-element subsets of \(\{1,2,3,4\}\) to the six vertices \(z\). In clique \(l\) put the vertices whose subsets contain \(l\) and all their common neighbors in \(A_1\). Each vertex of \(A_1\) misses at most one of the six vertices, and any two of their subsets are incomparable. Hence all the required edges to \(A_1\) are covered.
+
+
+Now \(p\ge3\) and \(t\ge3\). If \(s_2\ge5\), leave five cliques \(Q_1(z)\), \(z\in A_2\), and three cliques \(Q_1(z)\), \(z\in A_3\), unchanged. This reduces the total bound by three, since we had already reduced one bound for \(i=1\) by one. The latter three cliques cover the edges of \(A_1\). The preceding construction with five distinct two-element subsets replaces the first five cliques by four, again saving one more clique.
+
+It remains that \(s_2\le4\). Make no replacements for the three pairs among \(A_1,A_2,A_p\). Here \(1,2\in I\) unless \(p=3\) and \(c=1\). In the former case, use the pairs \(1,2\) and \(2,p\) for the initial reductions by one. Both pairs have the required numbers of nonedges. Thus the reduction in the total bound is
+\[
+ (s_2-2)+2(s_p-2)-2\le4.
+\]
+This is allowed if \(t\ge4\). If \(t=3\), then \(6\le2p\le u<a\le7\), so \(p=3\), \(h=0\) and \(y=0\), and no bound is needed. In the exceptional case \(p=3,\ c=1\), use only the initial reduction for \(1,2\). We have \(s_p=3\) and the reduction is at most \(2+2-1=3\).
+
+We cover all edges on these three cliques together. Every vertex of \(A_2\) and of \(A_p\) has a unique nonneighbor in \(A_1\). Group each such vertex with its nonneighbor. There are \(s_2\) groups of size at least two, each of size at most three. Indeed, the nonneighbors are distinct within each clique, and by Lemma~\ref{lex} every vertex of \(A_p\) is grouped with a vertex of \(A_2\) to which it is nonadjacent. Apart from a possible extra nonedge when \(p=3,\ c=1\), the groups induce a complete multipartite graph. Ungrouped vertices of \(A_1\) are adjacent to all other vertices under consideration.
+
+Nine cliques suffice if there is no extra nonedge. Assign to the groups distinct forms from \(r,s,r+s,r-s\) over \(\mathbb F_3\), and label their vertices by distinct elements of \(\mathbb F_3\) within each group. For each \((r,s)\in\mathbb F_3^2\), take from each group the vertex whose label equals the value of its form, if present, and add all ungrouped vertices. Each pair of forms takes every ordered pair of values exactly once. If there is an extra nonedge, split the unique clique containing both ends into two cliques by deleting one end in each. This costs one more clique.
+
+When \(1,2\in I\), the previous cover after omitting \(A_1,A_2\) used \(s_2+2s_p+1\ge10\) cliques for these edges. When \(p=3,\ c=1\), it used \(s_2+2s_p+2\ge11\). In either case the new cover saves at least one further clique, a contradiction.
+\end{proof}
+
+By Lemma~\ref{remaining}, we may now assume that \(u=a\). Let \(V,W\) be the parts of \(H\), with \(|V|\ge |W|=b=t-p\). A vertex of \(H\) is \emph{good} if it has just one nonneighbor in each \(A_i\). There are at most \(f\) other vertices in \(H\). By~\eqref{nonedges},
+\begin{equation}\label{budget}
+ S+c+f=M-T(a-1)\le t-1=b+p-1,\qquad S\ge\binom p2.
+\end{equation}
+In particular, \(f\le b\). When \(b=0\), we must have \(p=t=2\), \(a=5\), \(s_2=3\) and \(c=f=0\). The only vertex of \(H\) has a unique nonneighbor in each of the two cliques. These nonneighbors are nonadjacent by Lemma~\ref{lex}. Thus \(J\) contains an induced \(K_3+K_2\), since the other two nonedges between \(A_1\) and \(A_2\) form a matching disjoint from this triangle. We henceforth assume \(b\ge1\).
+
+We record one consequence used in both parity cases. If three vertices of \(H\) have distinct single nonneighbors in \(A_p\), the three corresponding cliques \(Q_p(z)\) cover the edges of \(A_p\). None is changed in Section~3, so \(A_p\) may be omitted in addition to the savings there. Since \(\theta_e(G)=T(a)\) and \eqref{count} equals \(T(a)+S\), this is impossible.
+
+\section{Even values of \texorpdfstring{\(a\)}{a}}
+
+Here \(t\ge3\). We first deal with the case where some vertex \(v\) satisfies
+\begin{equation}\label{high}
+ d_J(v)\ge M-T(2t-1)+1.
+\end{equation}
+For every such vertex, \(\theta_e(G-v)\le T(2t-1)\) by Theorem~\ref{main}. A proper coloring of \(J-N_J[v]\) gives cliques covering the edges of \(G\) at \(v\), by adding \(v\) to each color class. Thus
+\begin{equation}\label{color}
+ \chi(J-N_J[v])\ge t.
+\end{equation}
+
+We use the following elementary consequence of Brooks' theorem~\cite{Brooks}. For \(t\ge4\), a graph of chromatic number at least \(t\) with no \(K_t\) has at least \(\binom{t+1}2\) edges. Indeed, take a vertex-minimal induced subgraph of chromatic number at least \(t\). It is connected and has minimum degree at least \(t-1\), since otherwise a coloring after a vertex deletion would extend. It has at least \(t+2\) vertices. On \(t+1\) vertices the missing edges would form a matching, and either two such edges give a \((t-1)\)-coloring or a \(K_t\) remains. By Brooks' theorem some vertex has degree at least \(t\). Thus the degree sum is at least \((t+2)(t-1)+1=t(t+1)-1\), proving the bound by parity. For \(t=3\) a triangle-free graph of chromatic number at least three contains an odd cycle of length at least five.
+
+We claim that \(J\) contains a \(K_t\). Otherwise, if \(t\ge4\), the graph \(J-N_J[v]\) has a vertex-minimal \(t\)-chromatic induced subgraph \(R\) as above. Choose \(w\in R\) of degree at least \(t\) in \(R\). As \(M\le t^2-1\), \(w\) satisfies~\eqref{high}. The graph \(J-N_J[w]\) then has at least \(\binom{t+1}2\) edges by~\eqref{color}. The degree sum in \(R\) over \(N_R[w]\) is at least \(t+(t-1)t=t^2\), so at least \(t^2/2\) edges of \(J\) meet \(N_J[w]\). These two bounds contradict \(M<t^2\).
+
+If \(t=3\), then \(J-N_J[v]\) contains an odd cycle of length at least five. We have \(M\le8\), and every vertex of \(H\) has degree at least \(b-1+p=t-1=2\) in \(J\). If \(M\le7\), each of these vertices satisfies~\eqref{high}. If \(M=8\), we have \(d_J(v)\ge3\). Thus in either case we may take \(v\) with \(d_J(v)\ge M-5\). If \(M=6\), then \(d_J(v)\ge2\) already gives a contradiction. Thus \(M=7\) or \(8\), and \(J\) consists of a \(5\)-cycle, a disjoint star and isolated vertices. In \(G\) take three edges of the \(5\)-cycle on the same five vertices covering all five vertices. Add the center of the star to each of these edges, and form three more cliques by adding all leaves to each of these edges instead. Take the remaining two cycle edges and include all isolated vertices of \(J\) in every clique. This gives eight cliques, a contradiction.
+
+Let \(X\) be a clique of order \(t\) in \(J\). Suppose that \(x\in X\) has a neighbor outside \(X\). Then \(d_J(x)\ge t\), so~\eqref{color} holds for \(x\). Since
+\[
+ |E(J-X)|\le\binom t2+t-2,
+\]
+the preceding critical graph bound shows that \(J-N_J[x]\) contains a clique \(Y\) of order \(t\). If an edge joined \(X\) and \(Y\) in \(J\), applying the same argument to its end in \(X\) would give another \(t\)-clique in \(J-X\) missing its end in \(Y\). Two distinct \(t\)-cliques have at least \(\binom t2+t-1\) edges in their union, a contradiction. Thus \(X,Y\) induce \(K_t+K_t\) in \(J\).
+
+Suppose that \(X\) is a component of \(J\) and \(J-X\) contains no \(K_t\). Then \(\chi(J-X)\le t-1\). Indeed, \(J-X\) has at most \(\binom t2+t-1\) edges. The only possible exception is \(t=3\) and \(J-X\) a \(5\)-cycle with isolated vertices. Then \(M=8\) and \(\Delta(J)=2\), contrary to~\eqref{high}.
+
+There is a vertex \(v\notin X\) satisfying~\eqref{high}. This is clear if \(M=t^2-1\), since each vertex of \(X\) has degree \(t-1\). Otherwise take any vertex of \(H\) outside \(X\), which exists since \(H\) has an edge of \(G\). Each vertex of \(H\) has degree at least \(t-1\) in \(J\). For \(x\in X\), deleting \(v,x\) leaves at most \(M-d_J(v)-(t-1)\le(t-1)^2-1\) edges of \(J\). Hence \(\theta_e(G-v-x)\le(t-1)^2\). On restoring \(v\), its neighbors in \(G-x\) are covered by at most \(t-1\) cliques since \(J-x\) is \((t-1)\)-colorable. On restoring \(x\), its neighbors are the vertices outside \(X\), again covered by at most \(t-1\) cliques. Thus \(\theta_e(G)\le(t-1)^2+2(t-1)<t^2\), a contradiction.
+
+\subsection{The case of maximum degree \texorpdfstring{\(t-1\)}{t-1} in the complement}
+
+We may now assume that no vertex satisfies~\eqref{high}. Since each vertex of \(H\) has at least \(t-1\) neighbors in \(J\), we have \(\Delta(J)=t-1\) and \(M=t^2-1\). Every vertex of \(H\) has exactly one nonneighbor in each \(A_i\) in \(G\), so \(f=0\) and \(S+c=t-1\). For \(v\in V(H)\), denote its unique nonneighbor in \(A_i\) by \(x_i(v)\).
+
+Suppose first that \(c=0\). By the last observation of Section~4, there are at most two distinct values of \(x_p(v)\) on \(H\). By (ii) of Section~3 the values on opposite parts are distinct. Thus \(x_p(v)\) is constant on each part. By Lemma~\ref{lex}, for \(i<j\) the vertex \(x_i(v)\) is the unique nonneighbor of \(x_j(v)\) in \(A_i\). Hence for each part, adding its \(p\) common nonneighbors gives an independent set of size \(t\). In \(J\) these two sets induce disjoint \(t\)-cliques, with no edges between them since \(\Delta(J)=t-1\).
+
+Suppose next that \(c\ge1\). Then \(p\ge2\) and
+\[
+ b=S+c-p+1\ge S_1+c-1\ge S_1\ge p-1.
+\]
+As in Section~3, take \(p-1\) distinct perfect matchings of \(H\), and choose \(S_i\) edges of the \(i\)th one to form \(L_i\). We can save \(S\) cliques in this way. Thus, after these replacements, we cannot omit any \(A_i\).
+
+Starting with \(H\), consider \(A_p,\ldots,A_1\) in this order. Suppose we have added a vertex of each \(A_j\), \(j>i\), to each part of \(H\), giving an induced \(K_{t-i,t-i}\) with parts \(V',W'\) containing \(V,W\), respectively. Put \(U=V'\cup W'\). Each vertex of \(U\) already has \(t-i-1\) nonneighbors in \(U\) and at least one in each of \(A_1,\ldots,A_i\). Since \(\Delta(J)=t-1\), it has exactly one nonneighbor in each of these \(i\) cliques and is adjacent to every vertex of \((\bigcup_{j>i}A_j)\setminus U\). We therefore extend the notation \(x_i(v)\) to \(v\in U\).
+
+If there are just two values of \(x_i(v)\) on \(U\), then by (ii) of Section~3 they are constant on the two parts and distinct from each other. Adding these two vertices to the corresponding parts gives the required larger complete bipartite graph. We show that this is always possible, with one exception.
+
+Suppose that there are at least three values. Then \(i<p\) by the last observation of Section~4. In the replacements for \(L_i\), we may use precisely the vertices of \((\bigcup_{j>i}A_j)\setminus U\) as the common neighbors \(z\), in any order. Indeed, there are \(s_j-2\) such vertices in each \(A_j\), all adjacent to every vertex of \(H\). Hence all \(Q_i(z)\) for \(z\in U\setminus V(H)\) are unchanged. If three values occur there, we may omit \(A_i\), a contradiction. Thus there are exactly two values there, say \(x,x'\), since \(U\setminus V(H)\) meets both parts. The corresponding cliques cover all edges of \(A_i\) except \(xx'\).
+
+Take \(v\in V(H)\) with \(x_i(v)\notin\{x,x'\}\). If \(b>S_i\), choose \(L_i\) to miss \(v\). Then \(Q_i(v)\) covers \(xx'\), a contradiction. Hence \(b=S_i\), which forces \(i=1\) and \(c=1\). If \(b\ge2\), among the \(S_1=b\) available vertices \(z\) there is one with a single nonneighbor in \(A_1\), since \(c=1\). This nonneighbor differs from \(x,x'\) and \(x_1(v)\) by (ii), since \(z\) is adjacent to all of \(U\). Assign \(z\) to the edge of \(L_1\) containing \(v\). By the last observation in Lemma~\ref{exchange}, the clique consisting of \(v,z\) and their common neighbors in \(A_1\) can be used in the replacement. It covers \(xx'\), again a contradiction.
+
+It remains that \(b=1\), so \(p=2\), \(t=3\), and \(s_2=3\). The graph \(J[U]\) consists of two independent edges. Let \(z\) be the only vertex of \(A_2\setminus U\). In \(J\), the four edges from \(U\) to \(A_1\) have at least three distinct ends in \(A_1\). By Lemma~\ref{lex}, each such end has a neighbor in \(A_2\). If there are four distinct ends, the two vertices of \(U\cap V(H)\) have their neighbors in \(A_1\) adjacent to \(z\) in \(J\), by Lemma~\ref{lex}. In \(G\), replace these two neighbors in \(A_1\) by \(V(H)\cup\{z\}\). This gives a larger clique, a contradiction.
+
+Thus there are three ends. In \(J\), the two vertices with a common neighbor in \(A_1\) must be the ends of the same edge of \(J[U]\), by (ii) of Section~3. They form a triangle with their common neighbor. The other two vertices and their two neighbors form a path of order four. The vertex \(z\) has two neighbors in \(A_1\), at least one of which is an end of this path by Lemma~\ref{lex}. The other is either the opposite end or a new vertex, since \(\Delta(J)=2\). Thus, apart from isolated vertices, \(J\) is \(K_3+C_5\) or \(K_3+P_6\).
+
+To exclude the latter case, number the path consecutively from 1 to 6. The following three partitions of the path into independent sets of \(J\) correspond to the three vertices of the triangle, respectively.
+\[
+ (135,246),\qquad (146,25,3),\qquad (136,24,5),
+\]
+where, for example, \(135\) denotes \(\{1,3,5\}\). Add the corresponding triangle vertex to each set in its partition. Every pair of nonconsecutive path vertices occurs together in at least one set, so these eight cliques cover the edges of \(G\) after adding the isolated vertices of \(J\) to each. This contradiction completes the even case.
+
+\section{Odd values of \texorpdfstring{\(a\)}{a}}
+
+Here \(|V|=b+1\). Fix \(v\in V\). Since \(v\) has at least \(b+p=t\) nonneighbors, \(J-v\) has at most \(t^2-1\) edges. On the other hand the neighbors of \(v\) in \(G\) are covered by the \(b\) singletons in \(W\) and the \(p\) cliques \(N_{A_i}(v)\). Thus
+\[
+ t(t+1)=\theta_e(G)\le\theta_e(G-v)+t\le t^2+t.
+\]
+In particular \(\theta_e(G-v)=t^2\), so \(|E(J-v)|\ge t(t-1)\) by Theorem~\ref{main}. Also \(n-1\ge2t+1\), since \(m>T(n)\) implies \(a\le n-1\). Hence \(|E(G-v)|>T(n-1)\). By the even case, either \(G-v\) contains an induced \(K_{t,t}\), or \(t=3\) and \(J-v\) consists of \(K_3+C_5\) and isolated vertices.
+
+\subsection{A triangle and a cycle of length five}
+
+Suppose that the latter case occurs for some \(v\in V\). Write \(X\) for the triangle and \(Y\) for the cycle in \(J-v\). Then \(d_J(v)=3\) and \(M=11\). At least one neighbor of \(v\) in \(J\) belongs to \(X\cup Y\). Indeed \(V\setminus\{v\}\) is nonempty, and each of its vertices has at least \(t-1\) neighbors in \(J-v\).
+
+For any neighbor \(z\in X\cup Y\) of \(v\) in \(J\), we have \(d_J(z)=3\). Also \(J-N_J[z]\) is \(3\)-colorable since it is contained in \(J-v\). Hence \(\theta_e(G-z)=9\) by the same argument as above. Thus \(J-z\) contains two disjoint triangles or consists of \(K_3+C_5\) and isolated vertices.
+
+If \(z\in X\), every triangle of \(J-z\) contains \(v\), so the other two neighbors of \(v\) have to be adjacent. They cannot both be on \(Y\), since \(X\setminus\{z\}\) would then be a component of order two. Hence they are the other two vertices of \(X\). This gives \(K_4+C_5\) and isolated vertices, as required.
+
+Suppose that \(v\) has no neighbor in \(X\) in \(J\). For every neighbor \(z\in Y\), the graph \(J-z\) must contain a triangle or a \(5\)-cycle outside \(X\). Hence the other two neighbors of \(v\) are consecutive vertices or the two ends of the path \(Y-z\). It follows that all three neighbors of \(v\) are on \(Y\), and they are consecutive. Indeed, if they formed just an edge and an isolated vertex on \(Y\), deleting one end of the edge would leave two neighbors which are neither consecutive nor the two ends of the path.
+
+Number \(Y\) cyclically in \(J\) by \(0,1,2,3,4\), with \(N_J(v)=\{0,1,2\}\). In \(G\), the sets \(\{v3,02,14\}\) and \(\{v4,13,02\}\) are perfect matchings on \(Y\cup\{v\}\). For each of the three vertices of \(X\), add it to the three edges of one matching, using both matchings at least once. The only uncovered edges on \(Y\cup\{v\}\) are \(24\) and \(03\). Adding these two cliques and putting all isolated vertices of \(J\) in every clique gives eleven cliques, a contradiction.
+
+\subsection{Extending the two parts}
+
+For every \(v\in V\), we may now let \(X_v,Y_v\) be the parts of an induced \(K_{t,t}\) in \(G-v\). Each part can contain at most one vertex of each \(A_i\) and at most \(b\) vertices of \(H-v\), all from the same part of \(H-v\). Since \(t=b+p\), all these bounds are attained. Interchanging the two parts if necessary, we may write
+\[
+ X_v=(V\setminus\{v\})\cup\{x_1(v),\ldots,x_p(v)\},\qquad
+ Y_v=W\cup\{y_1(v),\ldots,y_p(v)\},
+\]
+where \(x_i(v),y_i(v)\in A_i\).
+
+Suppose first that \(b\ge2\). Since \(f\le b\), there is a good vertex \(v_0\in V\). For all \(v\ne v_0\) in \(V\), \(x_i(v)\) is the unique nonneighbor \(x_i\) of \(v_0\) in \(A_i\). As \(|V|\ge3\), the sets \(V\setminus\{v\}\) for these \(v\) cover \(V\). Hence \(V\cup\{x_1,\ldots,x_p\}\) is independent. If \(W\) has a good vertex, then \(y_i(v)\) is fixed as well, giving the desired graph. Otherwise \(f=b\) and all vertices of \(V\) are good. Thus for any \(v\ne v_0\), \(v\) is adjacent to every \(y_i(v)\), since its unique nonneighbor in \(A_i\) is \(x_i\). Thus adding \(v\) to \(X_v\) gives the desired graph.
+
+It remains that \(b=1\). Write \(V=\{v_1,v_2\}\), \(W=\{w\}\), taking \(v_1\) good. By~\eqref{budget}, \(S+c+f\le p\), whence \(p\le3\) and \(c+f\le1\). Moreover, if \(c+f=1\) and \(p\ge2\), then \(p=2\) and \(s_2=3\).
+
+Put \(x=x_p(v_2)\), the unique nonneighbor of \(v_1\) in \(A_p\). We claim that \(x\) is nonadjacent to \(v_2\). Suppose otherwise. If both vertices of \(V\) are good, their two distinct nonneighbors in \(A_p\) are both adjacent to \(w\), by the two graphs just obtained. Thus the cliques \(Q_p(v_1)\) and \(Q_p(v_2)\) cover all edges of \(A_p\) except the edge between these two nonneighbors, and \(Q_p(w)\) covers that edge. If \(v_2\) is not good, \(w\) is good. Its only nonneighbor \(y\) in \(A_p\) is adjacent to \(v_1,v_2\), again by the two graphs. Hence \(Q_p(v_1),Q_p(w)\) cover all edges of \(A_p\) except \(xy\), which is covered by \(Q_p(v_2)\). In either case \(A_p\) can be omitted, a contradiction.
+
+If \(x_i(v_1)=x_i(v_2)\) for all \(i\), we may add \(v_1\) to \(X_{v_1}\). Indeed \(v_1\) is good, so it is adjacent to all \(y_i(v_1)\). This finishes the proof in this case. Also, if \(p=1\), we can use \(X_{v_2}\cup\{v_2\}\) and \(Y_{v_2}\) when \(w\) is good, since then \(y_1(v_1)=y_1(v_2)\). When \(w\) is not good, both vertices of \(V\) are good and have the same nonneighbor in \(A_p\), as just shown.
+
+Suppose therefore that \(p\ge2\) and some \(x_i(v_1)\ne x_i(v_2)\). If \(c=f=0\), then \(x_p(v_1)=x_p(v_2)=x\), and each \(x_i(v_j)\) for \(i<p\) must be the unique nonneighbor of \(x\) in \(A_i\), a contradiction. Hence \(p=2,\ t=3,\ s_2=3\), and \(c+f=1\).
+
+If \(c=1\), all vertices of \(H\) are good and \(x_2(v_1)=x_2(v_2)=x\). Thus \(x\) is nonadjacent to the two distinct vertices \(x_1(v_1),x_1(v_2)\). In \(J\), this gives \(d_J(x)=4\). Since the neighbors of \(x\) in \(G\) are covered by \(A_1,A_2\) and \(\{w\}\), we have \(\theta_e(G-x)\ge9\). But \(J-x\) has seven edges and contains only one triangle. Indeed, outside \(A_1\), its edges are \(v_1v_2\) and \(wy_2(v_1)\). Each vertex outside \(A_1\) has just one neighbor in \(A_1\) in \(J-x\), and \(v_1,v_2\) have different ones. This contradicts the even case.
+
+Finally suppose \(f=1\). Since \(c=0\), we must have \(x_2(v_1)\ne x_2(v_2)\), and \(v_2\) misses both of them in \(G\). The two sets
+\[
+ \{v_1,x_1(v_2),x_2(v_2)\},\qquad
+ \{v_2,x_1(v_1),x_2(v_1)\}
+\]
+are disjoint triangles in \(J\), since the nonedges between \(A_1\) and \(A_2\) form a matching. The third triangle \(\{w,y_1(v_1),y_2(v_1)\}\) is disjoint from both, since \(w\) is good. These triangles account for nine of the eleven edges of \(J\). The other two are \(v_1v_2\) and \(v_2x_2(v_2)\). Label each triangle by \(\mathbb F_3\) and take the nine triples with labels \(r,s,r+s\). As in the proof of Lemma~\ref{remaining}, split the triple containing each of the two extra edges into two sets, deleting one end in each. If both edges are in the same triple, the second edge remains in only one set after the first split. Including the isolated vertices of \(J\) in every set gives at most eleven cliques covering \(G\), a contradiction. This completes the proof of Theorem~\ref{equality}.\qed
+
+\section{Covering both vertices and edges}
+
+Helling, Ryan, Smyth and Soltys~\cite{HRSS} considered representations of graphs by intersections of nonempty sets. Equivalently, we require the cliques to cover both the vertices and the edges. Thus, if \(i(G)\) denotes the number of isolated vertices, the minimum number of cliques under this convention is \(\theta_e(G)+i(G)\). Let \(\Theta_n(m)\) be the maximum of this sum over graphs of order \(n\) and size \(m\).
+
+McIntyre and Soltys~\cite{MSpre,MS} determined \(\Theta_n(m)\) for \(m\le T(n)\) and several ranges of larger \(m\). They conjectured the formula below for \(m\ge T(n)\)~\cite[Conjecture~17(iii)]{MSpre}. For completeness we give both ranges, including the equality cases.
+
+\begin{corollary}\label{both}
+Let \(1\le m\le\binom n2\), let \(a\) be as in Theorem~\ref{main}, and let \(c\) be the least integer with \(c\ge0\) and \(T(c)\ge m\). Then
+\[
+ \Theta_n(m)=
+ \begin{cases}
+  m+n-c,& m\le T(n),\\
+  T(a),&m>T(n).
+ \end{cases}
+\]
+In the first case the extremal graphs are precisely the triangle-free graphs with \(n-c\) isolated vertices. In the second case they are precisely the graphs in Theorem~\ref{equality}(ii).
+\end{corollary}
+
+\begin{proof}
+Suppose first that \(m\le T(n)\). Taking any \(m\) edges of a balanced complete bipartite graph of order \(c\) and adding \(n-c\) isolated vertices gives the lower bound. Indeed, the first \(c\) vertices cannot include an isolated vertex, since \(m>T(c-1)\).
+
+Let \(h=n-i(G)\). If \(h\ge c\), then \(\theta_e(G)+i(G)\le m+n-c\), with equality exactly when \(h=c\) and \(G\) is triangle-free. If \(h<c\), then \(m>T(h)\). By Theorem~\ref{main} applied after deleting the isolated vertices,
+\[
+ \theta_e(G)+i(G)<T(h)+n-h\le T(c-1)+n-c+1\le m+n-c,
+\]
+where the second inequality follows from~\eqref{identity} since \(h\ge2\).
+
+Suppose next that \(m>T(n)\). Start with the subgraph induced by the \(h\) nonisolated vertices and restore the isolated vertices one at a time. For \(h\le j\le n\), let \(a_j\) be the least positive integer such that \(T(a_j)>\binom j2-m\). Since \(m>T(j)\), we have \(2\le a_j<j\). For \(j<n\),
+\[
+ \binom{j+1}2-m\ge T(a_j-1)+j\ge T(a_j+1),
+\]
+as \(T(a_j+1)-T(a_j-1)=a_j\). Thus \(a_{j+1}\ge a_j+2\), so \(T(a_{j+1})-T(a_j)>1\). By Theorem~\ref{main},
+\[
+ \theta_e(G)+i(G)\le T(a_h)+n-h\le T(a_n)=T(a),
+\]
+with the second inequality strict if \(h<n\). Hence the addition of \(i(G)\) changes neither the maximum nor the extremal graphs.
+\end{proof}
+
+For \(m=0\), the edgeless graph gives \(\Theta_n(0)=n\). At \(m=T(n)>0\), we have \(a=c=n\), so both expressions give the same value.
+
+\Needspace{13\baselineskip}
+\par\medskip\noindent\textbf{Acknowledgement}\par\nobreak\smallskip\noindent
+This research was supported in part by the Youth Student Fundamental Research Funds of Shandong University.
+
+\par\medskip\noindent\textbf{Declaration on the Use of Generative AI}\par\nobreak\smallskip\noindent
+This work was carried out with the assistance of ChatGPT for the exploration of some proof strategies and calculations, and for
+auxiliary tasks, including improving the organization and clarity of the manuscript and addressing some possible
+inconsistencies or gaps.
+
+\begin{thebibliography}{9}
+
+\bibitem{Brooks}
+R.~L. Brooks, On colouring the nodes of a network, \emph{Proc. Cambridge Philos. Soc.} \textbf{37} (1941), 194--197.
+
+\bibitem{Erdos}
+P. Erd\H{o}s, Some unsolved problems in graph theory and combinatorial analysis, in \emph{Combinatorial Mathematics and its Applications} (Oxford, 1969), Academic Press, London, 1971, 97--109.
+
+\bibitem{EGP}
+P. Erd\H{o}s, A.~W. Goodman and L. P\'osa, The representation of a graph by set intersections, \emph{Canad. J. Math.} \textbf{18} (1966), 106--112.
+
+\bibitem{HRSS}
+J. Helling, P.~J. Ryan, W.~F. Smyth and M. Soltys, Constructing an indeterminate string from its associated graph, \emph{Theoret. Comput. Sci.} \textbf{710} (2018), 88--96.
+
+\bibitem{Lovasz}
+L. Lov\'asz, On covering of graphs, in \emph{Theory of Graphs} (Tihany, 1966), Academic Press, New York, 1968, 231--236.
+
+\bibitem{MSpre}
+R. McIntyre and M. Soltys, An exact upper bound on the size of minimal clique covers, \href{https://arxiv.org/abs/1705.06326v1}{arXiv:1705.06326v1} (2017).
+
+\bibitem{MS}
+R. McIntyre and M. Soltys, An improved upper bound and algorithm for clique covers, \emph{J. Discrete Algorithms} \textbf{48} (2018), 42--56.
+
+\end{thebibliography}
+
+\end{document}
